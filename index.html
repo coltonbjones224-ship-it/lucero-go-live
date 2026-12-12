@@ -1203,6 +1203,7 @@ tab('home');
   if(place==='Trintrilly')return has('Trintrilly');
   const q=norm(alias[place]||place);return l.stops.some(stop=>{const a=norm(stop);return a===q||a.startsWith(q)&&q.length>5||q.startsWith(a)&&a.length>6});
  };
+ const browseRoutes=()=>{try{return [...L,...allFuture]}catch(e){return [...L]}};
  const show=l=>{const city=l.mode==='CITYBUS',commuter=l.mode==='Commuter',rail=l.mode==='Metro'||l.mode==='Light rail';
   const tag=city?'<span class="v16free">🚌 FREE</span>':'';
   const brand=city?'<span class="v161logo"><i>CITY</i><em>BUS</em></span>':'';
@@ -1213,7 +1214,7 @@ tab('home');
  function refresh(){
   get('v16filters').querySelectorAll('button').forEach(b=>b.classList.toggle('active',b.dataset.filter===filter));
   const place=community.value,query=search.value.trim();const q=query.toLowerCase();
-  let list=[...L,...allFuture].filter(l=>mode(l)===filter||filter==='All').filter(l=>l.id!=='C29X'||v16DaysSinceLaunch()===null||v16DaysSinceLaunch()<21);
+  let list=browseRoutes().filter(l=>mode(l)===filter||filter==='All').filter(l=>l.id!=='C29X'||v16DaysSinceLaunch()===null||v16DaysSinceLaunch()<21);
   if(q){
    const norm=x=>String(x).toLowerCase().replace(/[^a-z0-9]/g,'');const nq=norm(q);
    const known=[...new Set([...Object.values(data.Lucero).flatMap(v=>Array.isArray(v)?v:Object.values(v).flat()),...Object.values(data.Alexandria).flat()])];
@@ -1229,7 +1230,7 @@ tab('home');
  }
 
  state.onchange=counties;county.onchange=areas;district.onchange=districtChanged;community.onchange=refresh;search.oninput=refresh;counties();
- results.onclick=e=>{const btn=e.target.closest('[data-route]');if(!btn)return;const l=[...L,...allFuture].find(x=>x.id===btn.dataset.route);if(l){openDetails(l,0);}};
+ results.onclick=e=>{const btn=e.target.closest('[data-route]');if(!btn)return;const l=browseRoutes().find(x=>x.id===btn.dataset.route);if(l){openDetails(l,0);}};
  // Service filters on Your Metro; retains original station, route cards, favorites and navigation.
  const metroFilters=document.createElement('div');metroFilters.className='v16metrofilters';metroFilters.innerHTML='<label for="v16metrofilter">Show services: </label><select id="v16metrofilter"><option>All</option><option>Bus</option><option>Rail</option><option>Commuter</option></select>';
  get('routes').parentElement.insertBefore(metroFilters,get('routes'));
